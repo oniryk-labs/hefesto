@@ -23,25 +23,27 @@ Hefesto reads a JSON form from stdin, starts a local web server, and waits. When
    Add `--port <n>` only if the default port 47821 is busy.
 3. Send the URL from stderr (`Form available at ...`) to the user.
 4. Wait for the process to finish. Do not poll. Read stdout when it completes.
-5. Use the Markdown answers. Each question appears as a `##` heading, followed by its answer.
+5. Use the Markdown answers. Each question appears as a `##` heading, followed by its answer. If the user added a note to a question, it appears as a `> **Note:**` quote right after the answer. Treat it as extra context for that answer.
 
 ## Schema
 
 - `title` (optional): form title.
-- `questions`: list of objects with `id`, `type`, `label`, and optionally `required`.
+- `description` (optional): form-level text shown under the title, as plain text. It is not included in the answers.
+- `questions`: list of objects with `id`, `type`, `label`, and optionally `required` and `description`. The `description` is extra context shown under the label, as plain text. It is not included in the answers.
   - `single`: radio buttons. Needs `options` (list of strings).
   - `multiple`: checkboxes. Needs `options` (list of strings).
   - `range`: needs `min` and `max`. Optional `step` (default 1) and `default` (default `min`).
   - `text`: single-line text.
-  - `textarea`: Markdown editor.
+  - `textarea`: multi-line text, Markdown supported.
 
 Example:
 
 ```json
 {
   "title": "Project scope",
+  "description": "Answer what you can. Everything can be changed later.",
   "questions": [
-    { "id": "type", "type": "single", "label": "What type of system is it?", "options": ["Web", "Mobile", "API"], "required": true },
+    { "id": "type", "type": "single", "label": "What type of system is it?", "description": "Pick the closest option.", "options": ["Web", "Mobile", "API"], "required": true },
     { "id": "priority", "type": "range", "label": "Deadline priority (1 to 10)", "min": 1, "max": 10, "default": 5 },
     { "id": "context", "type": "textarea", "label": "Describe the business context" }
   ]

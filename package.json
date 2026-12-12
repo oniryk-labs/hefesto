@@ -1,6 +1,6 @@
 {
   "name": "@oniryk/hefesto",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "main": "index.js",
   "bin": {
@@ -25,8 +25,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "easymde": "^2.21.0"
   }
 }

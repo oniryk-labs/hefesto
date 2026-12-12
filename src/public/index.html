@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hefesto</title>
-  <link rel="stylesheet" href="/vendor/easymde.min.css">
   <style>
     :root {
       --background: #fafafa;
@@ -17,10 +16,12 @@
       --ring: #18181b;
       --destructive: #dc2626;
       --radius: 0.5rem;
+      --title: #000000;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
+        --title: #ffffff;
         --background: #09090b;
         --card: #09090b;
         --foreground: #fafafa;
@@ -50,7 +51,21 @@
       box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
       padding: 2rem;
     }
-    h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      color: var(--title);
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .brand svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--title); }
+    h1 { font-size: 1.875rem; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 1rem; color: var(--title); }
+    .form-description { margin: 0 0 1.5rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+    .title-separator { border: 0; border-top: 1px solid var(--border); margin: 0 0 1.5rem; }
 
     .row {
       display: grid;
@@ -60,6 +75,7 @@
     }
     .row + .row { border-top: 1px dashed var(--border); }
     .row-label { font-size: 0.875rem; font-weight: 500; padding-top: 0.6rem; }
+    .row-description { margin: 0.35rem 0 0; font-size: 0.8rem; font-weight: 400; line-height: 1.4; color: var(--muted); }
     .required::after { content: " *"; color: var(--destructive); }
     .row-control { min-width: 0; }
 
@@ -74,6 +90,8 @@
       cursor: pointer;
     }
     label.option:hover { background: color-mix(in srgb, var(--border) 40%, transparent); }
+    .options.inline { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+    .options.inline label.option { margin: 0; }
 
     input[type=text], textarea {
       width: 100%;
@@ -87,6 +105,7 @@
       font: inherit;
       font-size: 0.875rem;
     }
+    textarea { height: auto; min-height: 5rem; resize: vertical; }
     input:focus-visible, textarea:focus-visible, button:focus-visible {
       outline: 2px solid var(--ring);
       outline-offset: 2px;
@@ -97,45 +116,22 @@
     .range-row input { flex: 1; }
     .range-value { font-weight: 600; min-width: 2ch; text-align: center; color: var(--foreground); }
 
-    /* EasyMDE: monochrome, reduced toolbar */
-    .EasyMDEContainer .editor-toolbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-bottom: 0;
-      border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
-      opacity: 1;
-    }
-    .editor-toolbar i.separator { border-color: var(--border); }
-    .EasyMDEContainer .CodeMirror {
-      background: var(--card);
-      color: var(--foreground);
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) - 2px);
-      font: inherit;
-      font-size: 0.875rem;
-    }
-    .EasyMDEContainer .CodeMirror-focused { border-color: var(--ring); }
-    .EasyMDEContainer .CodeMirror-cursor { border-left-color: var(--foreground); }
-    .EasyMDEContainer .CodeMirror-placeholder { color: var(--muted) !important; }
-    .EasyMDEContainer .CodeMirror-selected { background: color-mix(in srgb, var(--border) 70%, transparent); }
-    .editor-toolbar button {
-      min-width: 2rem;
-      height: 1.75rem;
-      padding: 0 0.4rem;
-      border: 0;
-      border-radius: 4px;
+    .note-separator { border: 0; border-top: 1px dashed var(--border); margin: 0.75rem 0 0.25rem; }
+    .note { margin-top: 0.5rem; }
+    .note-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      height: auto;
+      padding: 0.25rem 0;
       background: transparent;
-      color: var(--foreground);
+      color: var(--muted);
       font-size: 0.8rem;
-      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-    .editor-toolbar button:hover, .editor-toolbar button.active { background: var(--border); opacity: 1; }
-    .editor-toolbar i.fa { font-style: normal; font-size: 0.8rem; }
-    .editor-toolbar i.fa-bold::before { content: "B"; font-weight: 700; }
-    .editor-toolbar i.fa-italic::before { content: "I"; font-style: italic; }
-    .editor-toolbar i.fa-list-ul::before { content: "•"; }
-    .editor-toolbar i.fa-list-ol::before { content: "1."; }
-    .editor-toolbar i.fa-link::before { content: "Link"; font-size: 0.75rem; }
+    .note-toggle svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .note-toggle:hover:not(:disabled) { opacity: 1; color: var(--foreground); }
 
     .actions {
       display: flex;
@@ -181,14 +177,14 @@
 <body>
   <main id="app"><p>Loading…</p></main>
 
-  <script src="/vendor/easymde.min.js"></script>
   <script>
     'use strict';
 
     const app = document.getElementById('app');
     let form = null;
     const answers = {};
-    let pendingEditors = [];
+    const notes = {};
+    const openNotes = new Set();
 
     function el(tag, props = {}, ...children) {
       const node = document.createElement(tag);
@@ -211,38 +207,23 @@
       answers.observations = '';
     }
 
-    function renderRow(label, required, control) {
+    function renderRow(label, required, control, description) {
       return el('div', { class: 'row' },
-        el('div', { class: required ? 'row-label required' : 'row-label' }, label),
+        el('div', { class: 'row-label' },
+          el('span', { class: required ? 'required' : '' }, label),
+          ...(description ? [el('p', { class: 'row-description' }, description)] : [])),
         el('div', { class: 'row-control' }, control));
     }
 
-    // Textareas are turned into EasyMDE editors after the DOM is in place.
-    function markdownField(id, value, placeholder) {
-      const textarea = el('textarea', { value, placeholder });
-      pendingEditors.push({ textarea, id });
-      return textarea;
-    }
-
-    function mountEditors() {
-      for (const { textarea, id } of pendingEditors) {
-        const editor = new EasyMDE({
-          element: textarea,
-          initialValue: textarea.value,
-          placeholder: textarea.placeholder,
-          spellChecker: false,
-          status: false,
-          minHeight: '120px',
-          toolbar: false,
-        });
-        editor.codemirror.on('change', () => { answers[id] = editor.value(); });
-      }
-      pendingEditors = [];
+    // Options made of single words are shown side by side.
+    function groupClass(q) {
+      const oneWord = q.options.every((option) => !/\s/.test(option.trim()));
+      return oneWord ? 'options inline' : 'options';
     }
 
     function renderControl(q) {
       if (q.type === 'single') {
-        return el('div', { role: 'group', 'aria-label': q.label },
+        return el('div', { role: 'group', 'aria-label': q.label, class: groupClass(q) },
           ...q.options.map((option) => el('label', { class: 'option' },
             el('input', {
               type: 'radio',
@@ -255,7 +236,7 @@
       }
 
       if (q.type === 'multiple') {
-        return el('div', { role: 'group', 'aria-label': q.label },
+        return el('div', { role: 'group', 'aria-label': q.label, class: groupClass(q) },
           ...q.options.map((option) => el('label', { class: 'option' },
             el('input', {
               type: 'checkbox',
@@ -298,7 +279,64 @@
         });
       }
 
-      return markdownField(q.id, answers[q.id], 'Write your answer (Markdown supported)');
+      return el('textarea', {
+        rows: 8,
+        value: answers[q.id],
+        placeholder: 'Write your answer (Markdown supported)',
+        oninput: (event) => { answers[q.id] = event.target.value; },
+      });
+    }
+
+    const NOTE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-pen"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>`;
+
+    const BRAND_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil-sparkles"><path d="M10 3H8"/><path d="m15.007 5.008 3.987 3.986"/><path d="M20 15v4"/><path d="M21.174 6.813a2.82 2.82 0 0 0-3.986-3.987L3.842 16.175a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="M22 17h-4"/><path d="M4 5v4"/><path d="M6 7H2"/><path d="M9 2v2"/></svg>`;
+
+    function svgNode(markup) {
+      const template = document.createElement('template');
+      template.innerHTML = markup;
+      return template.content.firstChild;
+    }
+
+    // Optional note: hidden notes keep their text but are not sent.
+    function renderNote(id) {
+      const isOpen = () => openNotes.has(id);
+
+      const textarea = el('textarea', {
+        rows: 8,
+        value: notes[id] ?? '',
+        placeholder: 'Add a note to this answer (optional)',
+        oninput: (event) => { notes[id] = event.target.value; },
+      });
+      const panel = el('div', { class: 'note' }, textarea);
+      panel.hidden = !isOpen();
+
+      const label = el('span', {}, isOpen() ? 'Hide note' : 'Add note');
+      const toggle = el('button', {
+        type: 'button',
+        class: 'note-toggle',
+        'aria-expanded': String(isOpen()),
+      }, svgNode(NOTE_ICON), label);
+
+      toggle.onclick = () => {
+        if (isOpen()) openNotes.delete(id);
+        else openNotes.add(id);
+        const open = isOpen();
+        panel.hidden = !open;
+        label.textContent = open ? 'Hide note' : 'Add note';
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) textarea.focus();
+      };
+
+      return el('div', {}, el('hr', { class: 'note-separator' }), toggle, panel);
+    }
+
+    // Only notes that are open and not empty are sent.
+    function sentNotes() {
+      const sent = {};
+      for (const id of openNotes) {
+        if (notes[id]?.trim()) sent[id] = notes[id];
+      }
+      return sent;
     }
 
     function render() {
@@ -315,7 +353,7 @@
           const response = await fetch('/api/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(answers),
+            body: JSON.stringify({ ...answers, notes: sentNotes() }),
           });
 
           if (response.ok) {
@@ -343,14 +381,23 @@
       button.onclick = submit;
 
       app.replaceChildren(
+        el('div', { class: 'brand' },
+          svgNode(BRAND_ICON),
+          el('span', {}, 'Hefesto')),
+        el('hr', { class: 'title-separator' }),
         el('h1', {}, form.title || 'Form'),
+        ...(form.description ? [el('p', { class: 'form-description' }, form.description)] : []),
         errorBox,
-        ...form.questions.map((q) => renderRow(q.label, q.required, renderControl(q))),
+        ...form.questions.map((q) => renderRow(q.label, q.required,
+          el('div', {}, renderControl(q), renderNote(q.id)), q.description)),
         renderRow('Observations', false,
-          markdownField('observations', answers.observations, 'Anything else you want to add (optional)')),
+          el('textarea', {
+            rows: 8,
+            value: answers.observations,
+            placeholder: 'Anything else you want to add (optional)',
+            oninput: (event) => { answers.observations = event.target.value; },
+          })),
         el('div', { class: 'actions' }, button));
-
-      mountEditors();
     }
 
     async function init() {

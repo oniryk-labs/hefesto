@@ -1,6 +1,13 @@
 {
   "title": "Project scope",
+  "description": "Answer what you can. Everything can be changed later.",
   "questions": [
+    {
+      "id": "name",
+      "type": "text",
+      "label": "Product name",
+      "required": true
+    },
     {
       "id": "type",
       "type": "single",
@@ -12,6 +19,7 @@
       "id": "modules",
       "type": "multiple",
       "label": "Which modules are needed?",
+      "description": "Pick every module the first release must include. You can add more later.",
       "options": ["Login", "Payments", "Reports", "Notifications"]
     },
     {
@@ -23,12 +31,7 @@
       "step": 1,
       "default": 5
     },
-    {
-      "id": "name",
-      "type": "text",
-      "label": "Product name",
-      "required": true
-    },
+
     {
       "id": "context",
       "type": "textarea",

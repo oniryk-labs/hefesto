@@ -27,6 +27,12 @@ function formatAnswer(answer) {
   return demoteHeadings(String(answer).trim());
 }
 
+function formatNote(note) {
+  const [first, ...rest] = demoteHeadings(note).split('\n');
+  const quoted = rest.map((line) => (line.trim() ? `> ${line}` : '>'));
+  return [`> **Note:** ${first}`, ...quoted].join('\n');
+}
+
 function formatMarkdown(result) {
   const lines = [];
 
@@ -34,10 +40,13 @@ function formatMarkdown(result) {
 
   for (const item of result.answers) {
     lines.push(`## ${item.label}`, '', formatAnswer(item.answer), '');
+
+    const note = item.note.trim();
+    if (note) lines.push(formatNote(note), '');
   }
 
   const observations = demoteHeadings(result.observations.trim());
-  lines.push('## Observations', '', observations || '_No observations_', '');
+  if (observations) lines.push('## Observations', '', observations, '');
 
   return lines.join('\n');
 }

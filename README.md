@@ -33,7 +33,7 @@ Hefesto prints the form URL to stderr, so stdout contains only the answers.
 
 ## Form format
 
-The form is a JSON object with an optional `title` and a list of `questions`:
+The form is a JSON object with an optional `title`, an optional `description` (plain text shown under the title, not included in the output), and a list of `questions`:
 
 ```json
 {
@@ -83,6 +83,7 @@ The form is a JSON object with an optional `title` and a list of `questions`:
 | `id` | yes | Unique identifier. The id `observations` is reserved. |
 | `type` | yes | One of the types below. |
 | `label` | yes | Question text shown to the person. |
+| `description` | no | Extra context shown under the label. Plain text. It is not included in the output. |
 | `required` | no | `true` makes the answer mandatory. |
 | `options` | for `single` and `multiple` | List of strings. |
 | `min`, `max` | for `range` | Range limits. `min` must be less than `max`. |
@@ -95,13 +96,21 @@ The form is a JSON object with an optional `title` and a list of `questions`:
 - `multiple`: checkboxes, several options.
 - `range`: numeric slider. The answer is always a number.
 - `text`: single-line text.
-- `textarea`: multi-line Markdown editor with bold, italic, lists and links shortcuts.
+- `textarea`: multi-line text. Markdown is supported in the answer.
 
-Every form ends with an **Observations** field, which is optional.
+Every question has an optional **Add note** link. Clicking it reveals a note field for extra context on that answer. Hiding the note keeps its text in the page, but a hidden note is not sent. Every form also ends with an **Observations** field, which is optional.
 
 ## Output
 
-The answers are printed as Markdown. Each question becomes a `##` heading, followed by its answer. Empty answers appear as `_No answer_`, and multiple-choice answers are lists.
+The answers are printed as Markdown. Each question becomes a `##` heading, followed by its answer. Empty answers appear as `_No answer_`, and multiple-choice answers are lists. A question with a note shows it as a quote right after the answer:
+
+```markdown
+## Which modules are needed?
+
+- Login
+
+> **Note:** Need SSO first.
+```
 
 ```markdown
 # Project scope

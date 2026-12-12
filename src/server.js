@@ -9,24 +9,13 @@ const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8
 const JSON_TYPE = 'application/json; charset=utf-8';
 const MAX_BODY_BYTES = 1024 * 1024;
 
-const VENDOR_DIR = path.join(path.dirname(require.resolve('easymde/package.json')), 'dist');
-const VENDOR_ASSETS = {
-  '/vendor/easymde.min.js': {
-    body: fs.readFileSync(path.join(VENDOR_DIR, 'easymde.min.js')),
-    type: 'application/javascript; charset=utf-8',
-  },
-  '/vendor/easymde.min.css': {
-    body: fs.readFileSync(path.join(VENDOR_DIR, 'easymde.min.css')),
-    type: 'text/css; charset=utf-8',
-  },
-};
-
 function send(res, status, contentType, body) {
   res.writeHead(status, { 'Content-Type': contentType });
   res.end(body);
 }
 
 function buildResult(form, answers) {
+  const notes = answers.notes ?? {};
   return {
     title: form.title ?? null,
     answers: form.questions.map((q) => ({
@@ -34,6 +23,7 @@ function buildResult(form, answers) {
       label: q.label,
       type: q.type,
       answer: answers[q.id] ?? null,
+      note: notes[q.id] ?? '',
     })),
     observations: answers[OBSERVATIONS_ID] ?? '',
   };
@@ -75,10 +65,6 @@ function createServer({ form, onSubmit }) {
     }
     if (req.method === 'GET' && req.url === '/api/form') {
       return send(res, 200, JSON_TYPE, JSON.stringify(form));
-    }
-    const asset = VENDOR_ASSETS[req.url];
-    if (req.method === 'GET' && asset) {
-      return send(res, 200, asset.type, asset.body);
     }
     if (req.method === 'POST' && req.url === '/api/submit') {
       return handleSubmit(req, res, form, onSubmit);

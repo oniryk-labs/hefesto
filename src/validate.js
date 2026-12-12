@@ -14,6 +14,9 @@ function parseForm(input) {
   if (input.title !== undefined && typeof input.title !== 'string') {
     throw new Error('"title" must be a string.');
   }
+  if (input.description !== undefined && typeof input.description !== 'string') {
+    throw new Error('"description" must be a string.');
+  }
   if (!Array.isArray(input.questions) || input.questions.length === 0) {
     throw new Error('"questions" must be a list with at least one question.');
   }
@@ -38,6 +41,9 @@ function parseForm(input) {
     }
     if (typeof q.label !== 'string' || !q.label.trim()) {
       throw new Error(`${where} (${q.id}): "label" is required.`);
+    }
+    if (q.description !== undefined && typeof q.description !== 'string') {
+      throw new Error(`${where} (${q.id}): "description" must be a string.`);
     }
     if (q.required !== undefined && typeof q.required !== 'boolean') {
       throw new Error(`${where} (${q.id}): "required" must be true or false.`);
@@ -115,6 +121,21 @@ function validateAnswers(form, answers) {
   const observations = answers[OBSERVATIONS_ID];
   if (observations !== undefined && observations !== null && typeof observations !== 'string') {
     errors.push('Observations must be a string.');
+  }
+
+  const notes = answers.notes;
+  if (notes !== undefined && notes !== null) {
+    if (!isPlainObject(notes)) {
+      errors.push('Notes must be an object.');
+    } else {
+      for (const [id, note] of Object.entries(notes)) {
+        if (!form.questions.some((q) => q.id === id)) {
+          errors.push(`Note for unknown question "${id}".`);
+        } else if (typeof note !== 'string') {
+          errors.push(`Note for "${id}" must be a string.`);
+        }
+      }
+    }
   }
 
   return errors;
