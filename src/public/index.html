@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hefesto</title>
+  <link rel="stylesheet" href="/vendor/easymde.min.css">
+  <style>
+    :root {
+      --background: #fafafa;
+      --card: #ffffff;
+      --foreground: #09090b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --primary: #18181b;
+      --primary-foreground: #fafafa;
+      --ring: #18181b;
+      --destructive: #dc2626;
+      --radius: 0.5rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #09090b;
+        --card: #09090b;
+        --foreground: #fafafa;
+        --muted: #a1a1aa;
+        --border: #27272a;
+        --primary: #fafafa;
+        --primary-foreground: #18181b;
+        --ring: #d4d4d8;
+        --destructive: #f87171;
+      }
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Inter", sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 4px);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      padding: 2rem;
+    }
+    h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 0.5rem; }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) 2fr;
+      gap: 1.5rem;
+      padding: 1.25rem 0;
+    }
+    .row + .row { border-top: 1px dashed var(--border); }
+    .row-label { font-size: 0.875rem; font-weight: 500; padding-top: 0.6rem; }
+    .required::after { content: " *"; color: var(--destructive); }
+    .row-control { min-width: 0; }
+
+    label.option {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.25rem 0;
+      padding: 0.4rem 0.5rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    label.option:hover { background: color-mix(in srgb, var(--border) 40%, transparent); }
+
+    input[type=text], textarea {
+      width: 100%;
+      box-sizing: border-box;
+      height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--card);
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+    }
+    input:focus-visible, textarea:focus-visible, button:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+    input[type=radio], input[type=checkbox], input[type=range] { accent-color: var(--primary); }
+
+    .range-row { display: flex; gap: 0.75rem; align-items: center; font-size: 0.875rem; color: var(--muted); }
+    .range-row input { flex: 1; }
+    .range-value { font-weight: 600; min-width: 2ch; text-align: center; color: var(--foreground); }
+
+    /* EasyMDE: monochrome, reduced toolbar */
+    .EasyMDEContainer .editor-toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
+      opacity: 1;
+    }
+    .editor-toolbar i.separator { border-color: var(--border); }
+    .EasyMDEContainer .CodeMirror {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      font: inherit;
+      font-size: 0.875rem;
+    }
+    .EasyMDEContainer .CodeMirror-focused { border-color: var(--ring); }
+    .EasyMDEContainer .CodeMirror-cursor { border-left-color: var(--foreground); }
+    .EasyMDEContainer .CodeMirror-placeholder { color: var(--muted) !important; }
+    .EasyMDEContainer .CodeMirror-selected { background: color-mix(in srgb, var(--border) 70%, transparent); }
+    .editor-toolbar button {
+      min-width: 2rem;
+      height: 1.75rem;
+      padding: 0 0.4rem;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--foreground);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .editor-toolbar button:hover, .editor-toolbar button.active { background: var(--border); opacity: 1; }
+    .editor-toolbar i.fa { font-style: normal; font-size: 0.8rem; }
+    .editor-toolbar i.fa-bold::before { content: "B"; font-weight: 700; }
+    .editor-toolbar i.fa-italic::before { content: "I"; font-style: italic; }
+    .editor-toolbar i.fa-list-ul::before { content: "•"; }
+    .editor-toolbar i.fa-list-ol::before { content: "1."; }
+    .editor-toolbar i.fa-link::before { content: "Link"; font-size: 0.75rem; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 1.25rem;
+      border-top: 1px dashed var(--border);
+    }
+    button {
+      height: 2.5rem;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: default; }
+
+    .errors {
+      background: color-mix(in srgb, var(--destructive) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--destructive) 40%, transparent);
+      color: var(--destructive);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+    .errors ul { margin: 0.3rem 0 0 1.1rem; padding: 0; }
+    .done { text-align: center; padding: 3rem 0; }
+    .done p { color: var(--muted); }
+
+    @media (max-width: 640px) {
+      main { padding: 1.25rem; }
+      .row { grid-template-columns: 1fr; gap: 0.5rem; }
+      .row-label { padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"><p>Loading…</p></main>
+
+  <script src="/vendor/easymde.min.js"></script>
+  <script>
+    'use strict';
+
+    const app = document.getElementById('app');
+    let form = null;
+    const answers = {};
+    let pendingEditors = [];
+
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(props)) {
+        if (key === 'class') node.className = value;
+        else if (key.includes('-')) node.setAttribute(key, value);
+        else node[key] = value;
+      }
+      node.append(...children);
+      return node;
+    }
+
+    function initAnswers() {
+      for (const q of form.questions) {
+        if (q.type === 'single') answers[q.id] = null;
+        else if (q.type === 'multiple') answers[q.id] = [];
+        else if (q.type === 'range') answers[q.id] = q.default ?? q.min;
+        else answers[q.id] = '';
+      }
+      answers.observations = '';
+    }
+
+    function renderRow(label, required, control) {
+      return el('div', { class: 'row' },
+        el('div', { class: required ? 'row-label required' : 'row-label' }, label),
+        el('div', { class: 'row-control' }, control));
+    }
+
+    // Textareas are turned into EasyMDE editors after the DOM is in place.
+    function markdownField(id, value, placeholder) {
+      const textarea = el('textarea', { value, placeholder });
+      pendingEditors.push({ textarea, id });
+      return textarea;
+    }
+
+    function mountEditors() {
+      for (const { textarea, id } of pendingEditors) {
+        const editor = new EasyMDE({
+          element: textarea,
+          initialValue: textarea.value,
+          placeholder: textarea.placeholder,
+          spellChecker: false,
+          status: false,
+          minHeight: '120px',
+          toolbar: false,
+        });
+        editor.codemirror.on('change', () => { answers[id] = editor.value(); });
+      }
+      pendingEditors = [];
+    }
+
+    function renderControl(q) {
+      if (q.type === 'single') {
+        return el('div', { role: 'group', 'aria-label': q.label },
+          ...q.options.map((option) => el('label', { class: 'option' },
+            el('input', {
+              type: 'radio',
+              name: q.id,
+              value: option,
+              checked: answers[q.id] === option,
+              onchange: () => { answers[q.id] = option; },
+            }),
+            option)));
+      }
+
+      if (q.type === 'multiple') {
+        return el('div', { role: 'group', 'aria-label': q.label },
+          ...q.options.map((option) => el('label', { class: 'option' },
+            el('input', {
+              type: 'checkbox',
+              value: option,
+              checked: answers[q.id].includes(option),
+              onchange: (event) => {
+                const selected = new Set(answers[q.id]);
+                if (event.target.checked) selected.add(option);
+                else selected.delete(option);
+                answers[q.id] = q.options.filter((o) => selected.has(o));
+              },
+            }),
+            option)));
+      }
+
+      if (q.type === 'range') {
+        const output = el('span', { class: 'range-value' }, String(answers[q.id]));
+        return el('div', { class: 'range-row' },
+          el('span', {}, String(q.min)),
+          el('input', {
+            type: 'range',
+            min: q.min,
+            max: q.max,
+            step: q.step ?? 1,
+            value: answers[q.id],
+            oninput: (event) => {
+              answers[q.id] = Number(event.target.value);
+              output.textContent = event.target.value;
+            },
+          }),
+          el('span', {}, String(q.max)),
+          output);
+      }
+
+      if (q.type === 'text') {
+        return el('input', {
+          type: 'text',
+          value: answers[q.id],
+          oninput: (event) => { answers[q.id] = event.target.value; },
+        });
+      }
+
+      return markdownField(q.id, answers[q.id], 'Write your answer (Markdown supported)');
+    }
+
+    function render() {
+      const errorBox = el('div', { class: 'errors' });
+      errorBox.hidden = true;
+      const button = el('button', { type: 'button' }, 'Finish');
+
+      async function submit() {
+        button.disabled = true;
+        errorBox.hidden = true;
+        errorBox.replaceChildren();
+
+        try {
+          const response = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(answers),
+          });
+
+          if (response.ok) {
+            app.replaceChildren(el('div', { class: 'done' },
+              el('h2', {}, 'Answers submitted'),
+              el('p', {}, 'You can close this page.')));
+            return;
+          }
+
+          const data = await response.json().catch(() => ({}));
+          const messages = data.errors ?? ['Unexpected error while submitting.'];
+          errorBox.replaceChildren(
+            el('strong', {}, 'Please review your answers:'),
+            el('ul', {}, ...messages.map((m) => el('li', {}, m))));
+          errorBox.hidden = false;
+          errorBox.scrollIntoView({ behavior: 'smooth' });
+        } catch {
+          errorBox.replaceChildren(el('strong', {}, 'Could not submit. Please try again.'));
+          errorBox.hidden = false;
+        }
+
+        button.disabled = false;
+      }
+
+      button.onclick = submit;
+
+      app.replaceChildren(
+        el('h1', {}, form.title || 'Form'),
+        errorBox,
+        ...form.questions.map((q) => renderRow(q.label, q.required, renderControl(q))),
+        renderRow('Observations', false,
+          markdownField('observations', answers.observations, 'Anything else you want to add (optional)')),
+        el('div', { class: 'actions' }, button));
+
+      mountEditors();
+    }
+
+    async function init() {
+      const response = await fetch('/api/form');
+      form = await response.json();
+      document.title = form.title || 'Form';
+      initAnswers();
+      render();
+    }
+
+    init().catch(() => {
+      app.textContent = 'Could not load the form.';
+    });
+  </script>
+</body>
+</html>

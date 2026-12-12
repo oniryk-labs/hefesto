@@ -1,0 +1,49 @@
+---
+name: hefesto
+description: Collect structured answers from the user through a temporary local web form. Use when you need the user to answer several questions at once (single or multiple choice, numeric range, short text, or long Markdown text), for example to define a project scope.
+---
+
+# Hefesto
+
+## What it does
+
+Hefesto reads a JSON form from stdin, starts a local web server, and waits. When the user clicks Finish, it prints the answers as Markdown to stdout and exits.
+
+## Steps
+
+1. Build the form as JSON (see the schema below). Question ids must be unique and must not be `observations`, which is reserved.
+2. Save the JSON to a temporary file and run it in the background:
+   `cat <form.json> | npx hefesto`
+   Add `--port <n>` only if the default port 47821 is busy.
+3. Send the URL from stderr (`Form available at ...`) to the user.
+4. Wait for the process to finish. Do not poll. Read stdout when it completes.
+5. Use the Markdown answers. Each question appears as a `##` heading, followed by its answer.
+
+## Schema
+
+- `title` (optional): form title.
+- `questions`: list of objects with `id`, `type`, `label`, and optionally `required`.
+  - `single`: radio buttons. Needs `options` (list of strings).
+  - `multiple`: checkboxes. Needs `options` (list of strings).
+  - `range`: needs `min` and `max`. Optional `step` (default 1) and `default` (default `min`).
+  - `text`: single-line text.
+  - `textarea`: Markdown editor.
+
+Example:
+
+```json
+{
+  "title": "Project scope",
+  "questions": [
+    { "id": "type", "type": "single", "label": "What type of system is it?", "options": ["Web", "Mobile", "API"], "required": true },
+    { "id": "priority", "type": "range", "label": "Deadline priority (1 to 10)", "min": 1, "max": 10, "default": 5 },
+    { "id": "context", "type": "textarea", "label": "Describe the business context" }
+  ]
+}
+```
+
+## Rules
+
+- Do not invent options the user did not ask for.
+- Do not add an observations question. Hefesto already adds one at the end of every form.
+- Put all related questions in one form instead of mixing forms and chat messages.

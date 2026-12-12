@@ -1,0 +1,38 @@
+{
+  "title": "Project scope",
+  "questions": [
+    {
+      "id": "type",
+      "type": "single",
+      "label": "What type of system is it?",
+      "options": ["Web", "Mobile", "API"],
+      "required": true
+    },
+    {
+      "id": "modules",
+      "type": "multiple",
+      "label": "Which modules are needed?",
+      "options": ["Login", "Payments", "Reports", "Notifications"]
+    },
+    {
+      "id": "priority",
+      "type": "range",
+      "label": "Deadline priority (1 to 10)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "label": "Product name",
+      "required": true
+    },
+    {
+      "id": "context",
+      "type": "textarea",
+      "label": "Describe the business context"
+    }
+  ]
+}
