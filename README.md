@@ -157,7 +157,7 @@ Add `-g` to install it for all projects. The `skills` CLI requires Node.js 22.20
 
 ```bash
 npm install
-cat questions.example.json | node bin/hefesto.js
+cat questions.example.json | node skills/hefesto/scripts/bin/hefesto.js
 ```
 
 ## License

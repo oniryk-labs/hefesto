@@ -15,11 +15,18 @@ Use it for things like defining a project scope, collecting requirements, or gat
 
 Hefesto reads a JSON form from stdin, starts a local web server, and waits. When the user clicks Finish, it prints the answers as Markdown to stdout and exits.
 
+## Data and privacy
+
+- The form runs only on `localhost`. The page loads no external scripts, styles, or fonts.
+- Only what the user types or selects in the form is sent, and only to the local process. The process prints it to stdout. Nothing is sent to a remote server.
+- The skill runs only the code bundled in its own `scripts/` folder. Nothing is downloaded when it runs.
+
 ## Steps
 
 1. Build the form as JSON (see the schema below). Question ids must be unique and must not be `observations`, which is reserved.
 2. Save the JSON to a temporary file and run it in the background:
-   `cat <form.json> | npx @oniryk/hefesto`
+   `cat <form.json> | node "<skill base directory>/scripts/bin/hefesto.js"`
+   Replace `<skill base directory>` with the base directory the OpenCode skill loader gives you.
    Add `--port <n>` only if the default port 47821 is busy.
 3. Send the URL from stderr (`Form available at ...`) to the user.
 4. Wait for the process to finish. Do not poll. Read stdout when it completes.
@@ -53,5 +60,6 @@ Example:
 ## Rules
 
 - Do not invent options the user did not ask for.
-- Do not add an observations question. Hefesto already adds one at the end of every form.
+- Every Hefesto form ends with an optional **Observations** field. It is free text, not required, and is part of the form itself, not a hidden question. It gives the user room to add anything the questions did not cover. Its text is printed under `## Observations` only when the user wrote something.
+- Do not add a question with the id `observations`. It is reserved for that field.
 - Put all related questions in one form instead of mixing forms and chat messages.
