@@ -1,5 +1,5 @@
 {
-  "name": "hefesto",
+  "name": "@oniryk/hefesto",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -18,7 +18,14 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oniryk-labs/hefesto.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "easymde": "^2.21.0"
   }

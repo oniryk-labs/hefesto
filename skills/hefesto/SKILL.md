@@ -5,6 +5,12 @@ description: Collect structured answers from the user through a temporary local 
 
 # Hefesto
 
+## Purpose
+
+Chat is a poor tool for collecting structured information. Questions get asked one at a time, answers come back in free text, options get forgotten, and the same points have to be asked again. Hefesto solves this by putting the whole set of questions in one browser form, with the input types that fit each question (radio, checkbox, range, text, Markdown). The person answers at their own pace, sees everything at once, and the answers come back in a consistent Markdown document that you can use directly.
+
+Use it for things like defining a project scope, collecting requirements, or gathering decisions that need to be recorded.
+
 ## What it does
 
 Hefesto reads a JSON form from stdin, starts a local web server, and waits. When the user clicks Finish, it prints the answers as Markdown to stdout and exits.
@@ -13,7 +19,7 @@ Hefesto reads a JSON form from stdin, starts a local web server, and waits. When
 
 1. Build the form as JSON (see the schema below). Question ids must be unique and must not be `observations`, which is reserved.
 2. Save the JSON to a temporary file and run it in the background:
-   `cat <form.json> | npx hefesto`
+   `cat <form.json> | npx @oniryk/hefesto`
    Add `--port <n>` only if the default port 47821 is busy.
 3. Send the URL from stderr (`Form available at ...`) to the user.
 4. Wait for the process to finish. Do not poll. Read stdout when it completes.
