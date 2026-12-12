@@ -143,6 +143,15 @@ _No observations_
 
 Headings written inside an answer are demoted by two levels (`#` becomes `###`, capped at `######`), so they don't break the document structure. Code blocks are left untouched.
 
+## Privacy
+
+- The form server listens only on `127.0.0.1`, so other machines on your network cannot reach it.
+- The form page loads no external scripts, styles or fonts.
+- Hefesto writes no files. Answers stay in memory until you submit, then they are printed to stdout and the process exits.
+- Where the output goes is up to you: it is printed to the terminal, or to whatever file you redirect it to.
+- The only network access is the one-time download of the package from npm, when you install or run it with `npx`.
+- Every form ends with an optional **Observations** field. It is free text that is part of the form itself, not a hidden question. Its text appears under `## Observations` only when you write something.
+
 ## Use with AI agents (skill)
 
 This repository includes an agent skill in `skills/hefesto/SKILL.md`. It teaches a coding agent when to use Hefesto and how to build the form. To install it:
