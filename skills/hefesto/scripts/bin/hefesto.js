@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 
-const { createServer } = require('../src/server');
-const { parseForm } = require('../src/validate');
-const { formatMarkdown } = require('../src/markdown');
+import { createServer } from '../src/server.js';
+import { parseForm } from '../src/validate.js';
+import { formatMarkdown } from '../src/markdown.js';
 
 const HELP = `Usage: cat questions.json | hefesto [--port 47821]
 

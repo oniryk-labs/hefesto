@@ -141,4 +141,4 @@ function validateAnswers(form, answers) {
   return errors;
 }
 
-module.exports = { parseForm, validateAnswers, OBSERVATIONS_ID };
+export { parseForm, validateAnswers, OBSERVATIONS_ID };

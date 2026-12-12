@@ -1,11 +1,13 @@
 'use strict';
 
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const { validateAnswers, OBSERVATIONS_ID } = require('./validate');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateAnswers, OBSERVATIONS_ID } from './validate.js';
 
-const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PAGE = fs.readFileSync(path.join(here, 'public', 'index.html'), 'utf8');
 const JSON_TYPE = 'application/json; charset=utf-8';
 const MAX_BODY_BYTES = 1024 * 1024;
 
@@ -73,4 +75,4 @@ function createServer({ form, onSubmit }) {
   });
 }
 
-module.exports = { createServer };
+export { createServer };

@@ -51,4 +51,4 @@ function formatMarkdown(result) {
   return lines.join('\n');
 }
 
-module.exports = { formatMarkdown };
+export { formatMarkdown };
