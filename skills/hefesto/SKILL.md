@@ -17,7 +17,7 @@ Hefesto reads a JSON form from stdin, starts a local web server, and waits. When
 
 ## Data and privacy
 
-- The form runs only on `localhost`. The page loads no external scripts, styles, or fonts.
+- The form runs only on `localhost` by default. It can be exposed to other machines on the network with `--host 0.0.0.0` (trusted networks only). The page loads no external scripts, styles, or fonts.
 - Only what the user types or selects in the form is sent, and only to the local process. The process prints it to stdout. Nothing is sent to a remote server.
 - The skill runs only the code bundled in its own `scripts/` folder. Nothing is downloaded when it runs.
 
@@ -28,6 +28,7 @@ Hefesto reads a JSON form from stdin, starts a local web server, and waits. When
    `cat <form.json> | node "<skill base directory>/scripts/bin/hefesto.js"`
    Replace `<skill base directory>` with the base directory the OpenCode skill loader gives you.
    Add `--port <n>` only if the default port 47821 is busy.
+   Add `--host 0.0.0.0` only when the user asks to open the form from another device on the same network. It binds to all interfaces, prints one URL per active IPv4 address, and must be used on a trusted network only.
 3. Send the URL from stderr (`Form available at ...`) to the user.
 4. Wait for the process to finish. Do not poll. Read stdout when it completes.
 5. Use the Markdown answers. Each question appears as a `##` heading, followed by its answer. If the user added a note to a question, it appears as a `> **Note:**` quote right after the answer. Treat it as extra context for that answer.
