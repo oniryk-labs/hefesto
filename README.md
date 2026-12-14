@@ -8,10 +8,16 @@ You describe the questions as JSON and pipe them into the command. Hefesto serve
 
 - Node.js 18 or newer
 
+## Install
+
+```bash
+npm install -g @oniryk/hefesto
+```
+
 ## Quick start
 
 ```bash
-cat questions.example.json | npx @oniryk/hefesto
+cat questions.example.json | hefesto
 ```
 
 Then open `http://localhost:47821` in the browser. After clicking **Finish**, the Markdown answers are printed to stdout and the process exits.
@@ -19,7 +25,7 @@ Then open `http://localhost:47821` in the browser. After clicking **Finish**, th
 To save the answers to a file:
 
 ```bash
-cat questions.example.json | npx @oniryk/hefesto > answers.md
+cat questions.example.json | hefesto > answers.md
 ```
 
 ## Options
@@ -27,6 +33,7 @@ cat questions.example.json | npx @oniryk/hefesto > answers.md
 | Option | Description |
 | --- | --- |
 | `-p, --port <port>` | Server port (default: `47821`) |
+| `-H, --host <host>` | Interface to bind (default: `127.0.0.1`). Use `0.0.0.0` to allow other machines on the network. |
 | `-h, --help` | Show help |
 
 Hefesto prints the form URL to stderr, so stdout contains only the answers.
@@ -145,16 +152,16 @@ Headings written inside an answer are demoted by two levels (`#` becomes `###`, 
 
 ## Privacy
 
-- The form server listens only on `127.0.0.1`, so other machines on your network cannot reach it.
+- By default the form server listens only on `127.0.0.1`, so other machines on your network cannot reach it. Use `--host 0.0.0.0` to expose it to the network (trusted networks only).
 - The form page loads no external scripts, styles or fonts.
 - Hefesto writes no files. Answers stay in memory until you submit, then they are printed to stdout and the process exits.
 - Where the output goes is up to you: it is printed to the terminal, or to whatever file you redirect it to.
-- The only network access is the one-time download of the package from npm, when you install or run it with `npx`.
+- The only network access is the one-time download of the package from npm, when you install it with `npm install -g`.
 - Every form ends with an optional **Observations** field. It is free text that is part of the form itself, not a hidden question. Its text appears under `## Observations` only when you write something.
 
 ## Use with AI agents (skill)
 
-This repository includes an agent skill in `skills/hefesto/SKILL.md`. It teaches a coding agent when to use Hefesto and how to build the form. To install it:
+This repository includes an agent skill in `skills/use-hefesto/SKILL.md`. It teaches a coding agent when to use Hefesto and how to build the form. To install it:
 
 ```bash
 npx skills add https://github.com/oniryk-labs/hefesto -a opencode
@@ -166,7 +173,7 @@ Add `-g` to install it for all projects. The `skills` CLI requires Node.js 22.20
 
 ```bash
 npm install
-cat questions.example.json | node skills/hefesto/scripts/bin/hefesto.js
+cat questions.example.json | node bin/hefesto.js
 ```
 
 ## License
